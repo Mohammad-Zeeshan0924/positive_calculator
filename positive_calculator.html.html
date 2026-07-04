@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Positive Numbers Calculator</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f4f7; display: flex; justify-content: center; padding: 40px; }
+  .card { background: #fff; padding: 30px 35px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); width: 420px; }
+  h2 { text-align: center; margin-top: 0; color: #333; }
+  p.sub { text-align:center; margin-top:-10px; color:#777; font-size:13px; }
+  label { display: block; margin-top: 12px; font-weight: bold; color: #444; }
+  textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; resize: vertical; }
+  .error { color: #d8000c; font-size: 13px; margin-top: 5px; display: none; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  button { padding: 10px; background: #2e7df6; color: #fff; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; }
+  button:hover { background: #1c63d6; }
+  #result { margin-top: 18px; text-align: center; font-size: 16px; font-weight: bold; color: #1c8a2c; display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Positive Numbers Calculator</h2>
+  <p class="sub">by Mohd Zeeshan | USN: CS25D009</p>
+
+  <label for="numbers">Enter minimum 10 positive numbers (comma separated)</label>
+  <textarea id="numbers" rows="3" placeholder="e.g. 5, 10, 15, 20, 25, 30, 35, 40, 45, 50"></textarea>
+  <div class="error" id="numError"></div>
+
+  <div class="btns">
+    <button onclick="calculate('add')">Addition</button>
+    <button onclick="calculate('sub')">Subtraction</button>
+    <button onclick="calculate('mul')">Multiplication</button>
+    <button onclick="calculate('div')">Division</button>
+    <button onclick="calculate('avg')">Average</button>
+    <button onclick="calculate('pct')">Percentage</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+function getValidatedNumbers() {
+  var input = document.getElementById("numbers").value;
+  var errorBox = document.getElementById("numError");
+  var resultBox = document.getElementById("result");
+
+  resultBox.style.display = "none";
+
+  // Check blank
+  if (input === null || input.trim() === "") {
+    errorBox.textContent = "Input cannot be blank. Please enter numbers.";
+    errorBox.style.display = "block";
+    return null;
+  }
+
+  var rawParts = input.split(",");
+  var numbers = [];
+
+  for (var i = 0; i < rawParts.length; i++) {
+    var piece = rawParts[i].trim();
+    if (piece === "") {
+      continue;
+    }
+    if (isNaN(piece)) {
+      errorBox.textContent = "Invalid entry found: '" + piece + "'. Only numbers allowed.";
+      errorBox.style.display = "block";
+      return null;
+    }
+    numbers.push(Number(piece));
+  }
+
+  // Minimum 10 inputs check
+  if (numbers.length < 10) {
+    errorBox.textContent = "Please enter at least 10 numbers. You entered " + numbers.length + ".";
+    errorBox.style.display = "block";
+    return null;
+  }
+
+  // Positive only check
+  for (var j = 0; j < numbers.length; j++) {
+    if (numbers[j] < 0) {
+      errorBox.textContent = "Negative number found (" + numbers[j] + "). Only positive numbers are allowed.";
+      errorBox.style.display = "block";
+      return null;
+    } else if (numbers[j] === 0) {
+      errorBox.textContent = "Zero is not allowed. Only positive numbers are allowed.";
+      errorBox.style.display = "block";
+      return null;
+    }
+  }
+
+  errorBox.style.display = "none";
+  return numbers;
+}
+
+function calculate(operation) {
+  var numbers = getValidatedNumbers();
+  if (numbers === null) {
+    return;
+  }
+
+  var resultBox = document.getElementById("result");
+  var output = 0;
+
+  if (operation === "add") {
+    output = 0;
+    for (var i = 0; i < numbers.length; i++) {
+      output += numbers[i];
+    }
+    resultBox.textContent = "Sum = " + output;
+
+  } else if (operation === "sub") {
+    output = numbers[0];
+    for (var i = 1; i < numbers.length; i++) {
+      output -= numbers[i];
+    }
+    resultBox.textContent = "Subtraction Result = " + output;
+
+  } else if (operation === "mul") {
+    output = 1;
+    for (var i = 0; i < numbers.length; i++) {
+      output *= numbers[i];
+    }
+    resultBox.textContent = "Product = " + output;
+
+  } else if (operation === "div") {
+    output = numbers[0];
+    var divError = false;
+    for (var i = 1; i < numbers.length; i++) {
+      if (numbers[i] === 0) {
+        divError = true;
+        break;
+      }
+      output /= numbers[i];
+    }
+    if (divError) {
+      resultBox.textContent = "Division by zero is not allowed.";
+    } else {
+      resultBox.textContent = "Division Result = " + output.toFixed(4);
+    }
+
+  } else if (operation === "avg") {
+    var sum = 0;
+    for (var i = 0; i < numbers.length; i++) {
+      sum += numbers[i];
+    }
+    output = sum / numbers.length;
+    resultBox.textContent = "Average = " + output.toFixed(2);
+
+  } else if (operation === "pct") {
+    var total = 0;
+    for (var i = 0; i < numbers.length; i++) {
+      total += numbers[i];
+    }
+    var pctList = [];
+    for (var i = 0; i < numbers.length; i++) {
+      var pct = (numbers[i] / total) * 100;
+      pctList.push(numbers[i] + " → " + pct.toFixed(2) + "%");
+    }
+    resultBox.innerHTML = "Percentage of each number in total (" + total + "):<br>" + pctList.join("<br>");
+  }
+
+  resultBox.style.display = "block";
+}
+</script>
+
+</body>
+</html>
